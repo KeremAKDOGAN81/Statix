@@ -1,4 +1,15 @@
 document.addEventListener("DOMContentLoaded", () => {
+	// --- 1. GÜVENLİK DUVARI (KİMLİK KONTROLÜ) ---
+	const token = localStorage.getItem("statix_auth_token");
+	if (!token) {
+		// Eğer kasada giriş anahtarı yoksa, onu anında login sayfasına geri postala!
+		window.location.href = "index.html";
+		return; // Güvenlik sağlanamadıysa aşağıdaki hiçbir kodu çalıştırma
+	}
+
+	// --- SEKME (TAB) GEÇİŞ SİSTEMİ ---
+	// (Geri kalan kodların aynı şekilde buradan devam edecek...)
+
 	// --- SEKME (TAB) GEÇİŞ SİSTEMİ ---
 	const navTabs = document.querySelectorAll(".nav-tab");
 	const viewSections = document.querySelectorAll(".view-section");
@@ -6,54 +17,44 @@ document.addEventListener("DOMContentLoaded", () => {
 	navTabs.forEach((tab) => {
 		tab.addEventListener("click", (e) => {
 			e.preventDefault();
-
-			// 1. Tıklanan sekmenin hedef ID'sini bul (Örn: tab-yukle -> view-yukle)
 			const targetId = tab.id.replace("tab-", "view-");
 
-			// 2. Tüm sekmelerden aktiflik (mor) stilini kaldır, gri yap
 			navTabs.forEach((t) => {
 				t.classList.remove("bg-indigo-600", "text-white");
 				t.classList.add("text-gray-400", "hover:bg-gray-900");
 			});
 
-			// 3. Tıklanan sekmeyi aktif (mor) yap
 			tab.classList.remove("text-gray-400", "hover:bg-gray-900");
 			tab.classList.add("bg-indigo-600", "text-white");
 
-			// 4. Tüm görünümleri (view) gizle
 			viewSections.forEach((section) => {
 				section.classList.remove("block");
 				section.classList.add("hidden");
 			});
 
-			// 5. Sadece hedeflenen görünümü aç
 			document.getElementById(targetId).classList.remove("hidden");
 			document.getElementById(targetId).classList.add("block");
 		});
 	});
 
 	// --- DOSYA YÜKLEME VE SÜRÜKLE BIRAK SİSTEMİ ---
-	// DOM Elementlerini yakalayalım
 	const dropZone = document.querySelector(".border-dashed");
 	const fileInput = document.createElement("input");
 
-	// Gizli bir file input oluşturalım ki tasarımdaki butona basınca tetiklenebilsin
 	fileInput.type = "file";
 	fileInput.accept = ".csv, .xlsx, .xls";
 	fileInput.className = "hidden";
 	document.body.appendChild(fileInput);
 
-	// Butona tıklama veya sürükleme alanına tıklama olayları
 	const selectButton = dropZone.querySelector("button");
 
 	[dropZone, selectButton].forEach((element) => {
 		element.addEventListener("click", (e) => {
-			e.stopPropagation(); // Tetiklenmelerin çakışmasını engelle
+			e.stopPropagation();
 			fileInput.click();
 		});
 	});
 
-	// 1. SÜRÜKLEME OLAYLARI (DRAG & DROP)
 	dropZone.addEventListener("dragover", (e) => {
 		e.preventDefault();
 		dropZone.classList.remove("border-gray-800");
@@ -76,7 +77,6 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	});
 
-	// 2. KLASİK SEÇİM OLAYI
 	fileInput.addEventListener("change", (e) => {
 		if (e.target.files.length > 0) {
 			handleFileValidation(e.target.files[0]);
@@ -93,7 +93,6 @@ document.addEventListener("DOMContentLoaded", () => {
 			);
 			return;
 		}
-
 		uploadFileSimulation(file);
 	}
 
@@ -121,10 +120,8 @@ document.addEventListener("DOMContentLoaded", () => {
 				iconSpan.textContent = "✅";
 				titleHeading.textContent = "Veriler Okundu!";
 				infoParagraph.innerHTML = `Başarıyla <strong class="text-green-400">${jsonData.length} satır</strong> veri bulundu.`;
-				// Veriyi konsola yazdır ki görebilelim!
 				console.log("Statix Veri Seti:", jsonData);
 
-				// --- VERİTABANINA (CODEIGNITER) KAYDETME İŞLEMİ ---
 				fetch("http://localhost/statix/index.php/sales/save_data", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
@@ -138,9 +135,6 @@ document.addEventListener("DOMContentLoaded", () => {
 						console.error("Veritabanına kaydedilirken hata oluştu:", error);
 					});
 
-				// --- GRAFİK (CHART.JS) ÇİZİM İŞLEMİ BAŞLIYOR ---
-
-				// 1. Kategorilere göre ciroyu hesapla
 				const kategoriCiro = {};
 				jsonData.forEach((satir) => {
 					const kategori = satir["Kategori"] || "Diğer";
@@ -153,31 +147,30 @@ document.addEventListener("DOMContentLoaded", () => {
 					}
 				});
 
-				// 2. Grafiğin X (Kategoriler) ve Y (Tutarlar) eksenlerini ayır
 				const etiketler = Object.keys(kategoriCiro);
 				const degerler = Object.values(kategoriCiro);
 
-				// 3. Daha önceden çizilmiş bir grafik varsa onu sil (Üst üste binmemesi için)
+				localStorage.setItem("statix_chart_data", JSON.stringify(kategoriCiro));
+
 				if (window.statixChart) {
 					window.statixChart.destroy();
 				}
 
-				// 4. Grafiği Ekrana Çiz!
 				const ctx = document
 					.getElementById("statixSalesChart")
 					.getContext("2d");
 				window.statixChart = new Chart(ctx, {
-					type: "bar", // Çubuk grafiği (İstersen 'pie' yazıp pasta grafik de yapabilirsin)
+					type: "bar",
 					data: {
 						labels: etiketler,
 						datasets: [
 							{
 								label: "Toplam Ciro (₺)",
 								data: degerler,
-								backgroundColor: "rgba(79, 70, 229, 0.8)", // Statix Moru
+								backgroundColor: "rgba(79, 70, 229, 0.8)",
 								borderColor: "rgba(79, 70, 229, 1)",
 								borderWidth: 1,
-								borderRadius: 6, // Çubukların köşelerini yumuşattık
+								borderRadius: 6,
 							},
 						],
 					},
@@ -185,7 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
 						responsive: true,
 						maintainAspectRatio: false,
 						plugins: {
-							legend: { display: false }, // Üstteki gereksiz etiketi gizle
+							legend: { display: false },
 							tooltip: {
 								callbacks: {
 									label: function (context) {
@@ -197,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
 						scales: {
 							y: {
 								beginAtZero: true,
-								grid: { color: "rgba(255, 255, 255, 0.05)" }, // Karanlık temaya uygun hafif çizgiler
+								grid: { color: "rgba(255, 255, 255, 0.05)" },
 								ticks: { color: "#9ca3af" },
 							},
 							x: {
@@ -207,11 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
 						},
 					},
 				});
-				// --- GRAFİK İŞLEMİ BİTTİ ---
 
-				// --- YAPAY ZEKA (GROQ - LLAMA 3) ENTEGRASYONU BAŞLIYOR ---
-
-				// YENİ ALDIĞIN ANAHTARI BURAYA YAPIŞTIR
 				const GROQ_API_KEY = "";
 
 				const prompt = `Sen "Statix" adında uzman bir veri analisti ve işletme danışmanısın. Amacın küçük işletme sahiplerine dükkanlarını büyütmeleri için net, anlaşılır ve esnaf dilinde tavsiyeler vermek. 
@@ -269,7 +258,6 @@ document.addEventListener("DOMContentLoaded", () => {
 						titleHeading.textContent = "Strateji Raporu Hazır!";
 						infoParagraph.innerHTML = `<span class="text-green-400">Analiz tamamlandı. Raporlar sekmesine yönlendiriliyorsunuz.</span>`;
 
-						// Raporu ekrana çizme ve yönlendirme
 						const eskiRapor = document.getElementById("statix-ai-report");
 						if (eskiRapor) eskiRapor.remove();
 
@@ -279,6 +267,8 @@ document.addEventListener("DOMContentLoaded", () => {
 							"mt-8 bg-gray-900 border border-indigo-500 rounded-xl p-8 shadow-[0_0_15px_rgba(99,102,241,0.2)]";
 
 						const formatliCevap = aiCevabi.replace(/\n/g, "<br>");
+
+						localStorage.setItem("statix_ai_report", formatliCevap);
 
 						reportBox.innerHTML = `
                 <div class="flex items-center space-x-3 mb-6 border-b border-gray-800 pb-4">
@@ -295,17 +285,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
             `;
 
-						// Kutuyu doğrudan "Statix Raporları" sekmesine yolla
 						const raporlarSekmesi = document.getElementById("view-raporlar");
 						const bosMesaj = document.getElementById("bos-rapor-mesaji");
-						if (bosMesaj) bosMesaj.remove(); // "Henüz rapor yok" yazısını sil
+						if (bosMesaj) bosMesaj.remove();
 
-						raporlarSekmesi.prepend(reportBox); // Yeni raporu en üste ekle
+						raporlarSekmesi.prepend(reportBox);
 
-						// İşlem bitince kullanıcıyı otomatik olarak "Raporlar" sekmesine kaydır
 						setTimeout(() => {
 							document.getElementById("tab-raporlar").click();
-						}, 1000); // Kullanıcı "Hazır" yazısını görsün diye 1 saniye bekletiyoruz
+						}, 1000);
 					})
 					.catch((error) => {
 						console.error("Yapay Zeka Hatası:", error);
@@ -327,4 +315,115 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		reader.readAsArrayBuffer(file);
 	}
-});
+
+	// YENİ EKLENEN KISIM: Zaten DOMContentLoaded içindeyiz, tekrar event listener eklememize gerek yok.
+	// Sadece fonksiyonu tanımlayıp hemen altında çağırıyoruz.
+	function loadDashboardStats() {
+		console.log("Dedektif: loadDashboardStats fonksiyonu tetiklendi!");
+
+		// --- 1. VERİTABANINDAN ÖZET İSTATİSTİKLERİ ÇEK (Ciro, Kritik Stok vb.) ---
+		fetch("http://localhost/statix/index.php/sales/get_dashboard_stats")
+			.then((response) => response.json())
+			.then((data) => {
+				document.getElementById("monthly-revenue").innerText =
+					data.monthly_revenue + " ₺";
+
+				let criticalHTML = "";
+				data.critical_stock.forEach((item) => {
+					criticalHTML += `
+                <div class="flex justify-between items-center border-b border-gray-700 py-2">
+                    <span class="text-gray-300">${item.urun_adi}</span>
+                    <span class="text-red-500 font-bold bg-red-500/10 px-2 py-1 rounded-md">${item.stok_miktari} Adet</span>
+                </div>`;
+				});
+				document.getElementById("critical-stock-list").innerHTML = criticalHTML;
+
+				let deadHTML = "";
+				data.dead_stock.forEach((item) => {
+					deadHTML += `
+                <div class="flex justify-between items-center border-b border-gray-700 py-2">
+                    <span class="text-gray-300">${item.urun_adi}</span>
+                    <span class="text-yellow-500 font-bold bg-yellow-500/10 px-2 py-1 rounded-md">${item.stok_miktari} Adet</span>
+                </div>`;
+				});
+				document.getElementById("dead-stock-list").innerHTML = deadHTML;
+			})
+			.catch((error) => console.error("Veri çekme hatası:", error));
+
+		// --- 2. LOCALSTORAGE'DAN ESKİ GRAFİĞİ VE YAPAY ZEKA RAPORUNU KURTAR ---
+
+		// Kasadan grafiğin ham verisini al
+		const kayitliKategoriCiro = localStorage.getItem("statix_chart_data");
+		if (kayitliKategoriCiro) {
+			const kategoriCiro = JSON.parse(kayitliKategoriCiro);
+			const etiketler = Object.keys(kategoriCiro);
+			const degerler = Object.values(kategoriCiro);
+
+			const ctx = document.getElementById("statixSalesChart").getContext("2d");
+			if (window.statixChart) window.statixChart.destroy();
+
+			window.statixChart = new Chart(ctx, {
+				type: "bar",
+				data: {
+					labels: etiketler,
+					datasets: [
+						{
+							label: "Toplam Ciro (₺)",
+							data: degerler,
+							backgroundColor: "rgba(79, 70, 229, 0.8)",
+							borderColor: "rgba(79, 70, 229, 1)",
+							borderWidth: 1,
+							borderRadius: 6,
+						},
+					],
+				},
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					plugins: { legend: { display: false } },
+				},
+			});
+		}
+
+		// Kasadan Yapay Zeka raporunu al
+		const kayitliRapor = localStorage.getItem("statix_ai_report");
+		if (kayitliRapor) {
+			const raporlarSekmesi = document.getElementById("view-raporlar");
+			const bosMesaj = document.getElementById("bos-rapor-mesaji");
+			if (bosMesaj) bosMesaj.remove();
+
+			const eskiRapor = document.getElementById("statix-ai-report");
+			if (eskiRapor) eskiRapor.remove();
+
+			const reportBox = document.createElement("div");
+			reportBox.id = "statix-ai-report";
+			reportBox.className =
+				"mt-8 bg-gray-900 border border-indigo-500 rounded-xl p-8 shadow-[0_0_15px_rgba(99,102,241,0.2)]";
+
+			reportBox.innerHTML = `
+                <div class="flex items-center space-x-3 mb-6 border-b border-gray-800 pb-4">
+                    <span class="text-3xl">🧠</span>
+                    <h2 class="text-xl font-bold text-white">Statix Akıllı Strateji Raporu (Kaydedilmiş)</h2>
+                </div>
+                <div class="text-gray-300 leading-relaxed text-sm">
+                    ${kayitliRapor}
+                </div>
+            `;
+			raporlarSekmesi.prepend(reportBox);
+		}
+	}
+
+	// Sayfa yüklendiğinde fonksiyonu çalıştır
+	loadDashboardStats();
+
+	// --- GÜVENLİ ÇIKIŞ İŞLEMİ ---
+	const logoutBtn = document.getElementById("logoutBtn");
+	if (logoutBtn) {
+		logoutBtn.addEventListener("click", () => {
+			// 1. Kasadaki anahtarı imha et
+			localStorage.removeItem("statix_auth_token");
+			// 2. Kapının dışına (Login sayfasına) yolla
+			window.location.href = "index.html";
+		});
+	}
+}); // <-- En baştaki parantezin kapanışı

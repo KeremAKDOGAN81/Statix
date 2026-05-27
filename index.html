@@ -1,149 +1,105 @@
 <!doctype html>
 <html lang="tr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Statix - Veri Odaklı Yönetim Paneli</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <!-- Google Fonts (Inter Fontu) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      body {
-        font-family: "Inter", sans-serif;
-      }
-    </style>
-  </head>
-  <body class="bg-gray-900 text-gray-100 flex h-screen overflow-hidden">
-    <!-- 1. SOL MENÜ (SIDEBAR) -->
-    <aside class="w-64 bg-gray-950 border-r border-gray-800 flex flex-col justify-between hidden md:flex">
-      <div class="p-6">
-        <div class="text-2xl font-bold tracking-wider text-indigo-400 mb-8">
-          Statix<span class="text-xs font-normal text-gray-500 ml-1">v1.0</span>
-        </div>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Statix - Yönetici Girişi</title>
+		<script src="https://cdn.tailwindcss.com"></script>
+	</head>
+	<body class="bg-gray-950 flex items-center justify-center h-screen">
+		<div
+			class="bg-gray-900 border border-gray-800 p-8 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.15)] w-96"
+		>
+			<div class="text-center mb-8">
+				<h1 class="text-4xl font-bold text-white mb-2 tracking-tight">
+					Statix<span class="text-indigo-500">.</span>
+				</h1>
+				<p class="text-gray-400 text-sm">Yönetim Paneline Giriş Yapın</p>
+			</div>
 
-        <nav class="space-y-2">
-          <a
-            href="#"
-            id="tab-panel"
-            class="nav-tab flex items-center space-x-3 px-4 py-3 bg-indigo-600 text-white rounded-lg font-medium transition"
-          >
-            <span>📊 Paneli Yönet</span>
-          </a>
-          <a
-            href="#"
-            id="tab-yukle"
-            class="nav-tab flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-gray-900 hover:text-white rounded-lg transition"
-          >
-            <span>📁 Veri Yükle</span>
-          </a>
-          <a
-            href="#"
-            id="tab-raporlar"
-            class="nav-tab flex items-center space-x-3 px-4 py-3 text-gray-400 hover:bg-gray-900 hover:text-white rounded-lg transition"
-          >
-            <span>💡 Statix Raporları</span>
-          </a>
-        </nav>
-      </div>
+			<form id="loginForm" class="space-y-5">
+				<div>
+					<label class="block text-gray-400 text-sm mb-1.5 font-medium"
+						>Kullanıcı Adı</label
+					>
+					<input
+						type="text"
+						id="username"
+						class="w-full bg-gray-950 border border-gray-800 text-white rounded-lg p-3 focus:outline-none focus:border-indigo-500 transition-colors"
+						placeholder="admin"
+						required
+					/>
+				</div>
 
-      <div class="p-4 border-t border-gray-800 flex items-center space-x-3">
-        <div
-          class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-sm font-bold text-indigo-400"
-        >
-          KA
-        </div>
-        <div>
-          <p class="text-sm font-semibold">Kerem Akdoğan</p>
-          <p class="text-xs text-gray-500">Bediş Kuruyemiş</p>
-        </div>
-      </div>
-    </aside>
+				<div>
+					<label class="block text-gray-400 text-sm mb-1.5 font-medium"
+						>Şifre</label
+					>
+					<input
+						type="password"
+						id="password"
+						class="w-full bg-gray-950 border border-gray-800 text-white rounded-lg p-3 focus:outline-none focus:border-indigo-500 transition-colors"
+						placeholder="••••••"
+						required
+					/>
+				</div>
 
-    <main class="flex-1 flex flex-col overflow-y-auto">
-      <header class="h-16 bg-gray-950 border-b border-gray-800 flex items-center justify-between px-8">
-        <h1 class="text-lg font-semibold">Dükkan Analiz Merkezi</h1>
-        <div class="flex items-center space-x-4">
-          <span class="text-sm text-gray-400"
-            >Veri Durumu: <span class="text-green-400 font-medium">Güncel</span></span
-          >
-        </div>
-      </header>
+				<button
+					type="submit"
+					class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg transition-colors mt-2 shadow-lg shadow-indigo-500/30"
+				>
+					Sisteme Giriş Yap
+				</button>
+			</form>
 
-      <div class="p-8 max-w-6xl w-full mx-auto relative">
-        <div id="view-panel" class="view-section block space-y-8">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-gray-950 border border-gray-800 rounded-xl p-6 space-y-2">
-              <div class="flex justify-between items-center text-gray-400 text-sm">
-                <span>Bu Ayki Tahmini Ciro</span><span>📈</span>
-              </div>
-              <p class="text-2xl font-bold text-white">₺142.500</p>
-              <p class="text-xs text-green-400">%12 Yapay Zeka Artış Beklentisi</p>
-            </div>
-            <div class="bg-gray-950 border border-gray-800 rounded-xl p-6 space-y-2">
-              <div class="flex justify-between items-center text-gray-400 text-sm">
-                <span>Kritik Stok Uyarısı</span><span>⚠️</span>
-              </div>
-              <p class="text-2xl font-bold text-yellow-500">2 Ürün</p>
-              <p class="text-xs text-gray-400">Önümüzdeki hafta tükenebilir</p>
-            </div>
-            <div class="bg-gray-950 border border-gray-800 rounded-xl p-6 space-y-2">
-              <div class="flex justify-between items-center text-gray-400 text-sm">
-                <span>Ölü Stok (Hareketsiz)</span><span>📦</span>
-              </div>
-              <p class="text-2xl font-bold text-red-400">4 Kalem</p>
-              <p class="text-xs text-gray-400">Son 45 gündür satış sıfır</p>
-            </div>
-          </div>
+			<p
+				id="error-message"
+				class="text-red-400 text-sm text-center mt-4 hidden bg-red-500/10 py-2 rounded-lg border border-red-500/20"
+			>
+				Kullanıcı adı veya şifre hatalı!
+			</p>
+		</div>
+	</body>
+	<script>
+		// --- 1. OTOMATİK YÖNLENDİRME (KİMLİK KONTROLÜ) ---
+		// Eğer kişi zaten giriş yapmışsa (kasada anahtar varsa), login ekranını hiç görmeden direkt panele gitsin
+		if (localStorage.getItem("statix_auth_token")) {
+			window.location.href = "panel.html";
+		}
 
-          <div class="mt-8 bg-gray-950 border border-gray-800 rounded-xl p-6 shadow-sm">
-            <h2 class="text-lg font-semibold text-white mb-6 flex items-center">
-              <span class="mr-2">📊</span> Kategori Bazlı Toplam Ciro Dağılımı
-            </h2>
-            <div class="relative h-72 w-full">
-              <canvas id="statixSalesChart"></canvas>
-            </div>
-          </div>
-        </div>
+		// --- 2. GİRİŞ FORMU İŞLEMLERİ ---
+		document
+			.getElementById("loginForm")
+			.addEventListener("submit", function (e) {
+				e.preventDefault(); // Sayfanın klasik usül yenilenmesini engelle (SPA mantığı)
 
-        <div id="view-yukle" class="view-section hidden">
-          <div
-            class="bg-gray-950 border-2 border-dashed border-gray-800 hover:border-indigo-500 rounded-2xl p-8 text-center cursor-pointer transition"
-          >
-            <div class="flex flex-col items-center justify-center space-y-3">
-              <span class="text-4xl">📥</span>
-              <h3 class="text-lg font-semibold">Satış Raporunu Yükle</h3>
-              <p class="text-sm text-gray-400 max-w-xs mx-auto">
-                Dükkan yazılımınızdan aldığınız geçmiş <strong class="text-indigo-400">.xlsx</strong> veya
-                <strong class="text-indigo-400">.csv</strong> dosyasını buraya sürükleyin.
-              </p>
-              <button
-                class="mt-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-sm rounded-lg font-medium transition"
-              >
-                Dosya Seçin
-              </button>
-            </div>
-          </div>
-        </div>
+				const user = document.getElementById("username").value;
+				const pass = document.getElementById("password").value;
+				const errorMsg = document.getElementById("error-message");
 
-        <div id="view-raporlar" class="view-section hidden space-y-6">
-          <div id="bos-rapor-mesaji" class="text-center py-12">
-            <span class="text-4xl block mb-4 opacity-50">📂</span>
-            <h2 class="text-xl text-gray-400 font-semibold">Henüz bir rapor oluşturmadınız</h2>
-            <p class="text-sm text-gray-500 mt-2">
-              "Veri Yükle" sekmesinden dosya yükleyerek analiz başlatabilirsiniz.
-            </p>
-          </div>
-        </div>
-      </div>
-    </main>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="app.js"></script>
-  </body>
+				// Backend kapısını çal ve bilgileri JSON olarak gönder
+				fetch("http://localhost/statix/index.php/auth/login", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ username: user, password: pass }),
+				})
+					.then((response) => response.json())
+					.then((data) => {
+						if (data.status === "success") {
+							// Giriş başarılı! Tarayıcının kasasına giriş anahtarını koy
+							localStorage.setItem("statix_auth_token", data.token);
+							// Ve ana panele yönlendir
+							window.location.href = "panel.html";
+						} else {
+							// Hatalı giriş! Kırmızı hata mesajını görünür yap
+							errorMsg.classList.remove("hidden");
+							// 3 saniye sonra hata mesajını tekrar gizle
+							setTimeout(() => {
+								errorMsg.classList.add("hidden");
+							}, 3000);
+						}
+					})
+					.catch((error) => console.error("Giriş hatası:", error));
+			});
+	</script>
 </html>

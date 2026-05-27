@@ -34,4 +34,19 @@ class Sales extends CI_Controller {
             echo json_encode(array('status' => 'error', 'message' => 'Veri alınamadı.'));
         }
     }
+
+    public function get_dashboard_stats() {
+        $this->load->model('Sales_model');
+
+        $revenue = $this->Sales_model->get_monthly_revenue();
+        $critical = $this->Sales_model->get_critical_stock();
+        $dead = $this->Sales_model->get_dead_stock();
+
+
+        echo json_encode(array(
+            'monthly_revenue' => $revenue ? $revenue : 0,
+            'critical_stock' => $critical,
+            'dead_stock' => $dead
+            ));
+    }
 }
